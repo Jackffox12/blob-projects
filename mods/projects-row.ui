@@ -1,0 +1,10 @@
+{@ const [rows] = state("links", []) }
+{@ const r = slot.session && slot.session.sessionId ? rows.find((x) => x.session_id === slot.session.sessionId) : null }
+{@ const hues = ["blue", "green", "amber", "purple", "pink", "red"] }
+{@ const hue = (n) => hues[Array.from(n).reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100003, 7) % hues.length] }
+{r && r.project && (
+  <Tooltip content={"Project: " + r.project}>
+    <Box size={6} radius="full" background={hue(r.project) + "-solid"} />
+  </Tooltip>
+)}
+

@@ -1,0 +1,74 @@
+{@ const [rows] = state("links", []) }
+{@ const [draft, setDraft] = state("draft", "") }
+{@ const [rules] = state("rules", []) }
+{@ const [rule, setRule] = state("rule", "") }
+{@ const s = slot.session }
+{@ const mine = s && s.sessionId ? rows.find((r) => r.session_id === s.sessionId) : null }
+{@ const current = mine && mine.project ? mine.project : "" }
+{@ const names = Array.from(new Set(rows.filter((r) => r.project).map((r) => r.project))).sort((a, b) => a.localeCompare(b)) }
+{@ const hues = ["blue", "green", "amber", "purple", "pink", "red"] }
+{@ const hue = (n) => hues[Array.from(n).reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100003, 7) % hues.length] }
+{@ const put = (name) => { if (!name) return; const v = { project: name, title: s.title || "", computer_id: s.computerId, session_id: s.sessionId }; if (mine) { ui.write("session_projects", v, mine.id); } else { ui.write("session_projects", v); } ui.toast("Added to " + name); } }
+{@ const myRules = current ? rules.filter((r) => r.project === current && r.match && r.match.trim()) : [] }
+{@ const addRule = () => { const m = rule.trim(); if (!m || !current) return; ui.write("project_rules", { match: m, project: current }); setRule(""); ui.toast("New chats with \u201c" + m + "\u201d will go to " + current); } }
+{@ const drop = () => { if (mine) { ui.write("session_projects", { project: "" }, mine.id); ui.toast("Removed from " + current); } } }
+{s && s.sessionId && (
+  <Popover>
+    <PopoverTrigger>
+      <Tooltip content={current ? "Project: " + current : "Add to a project"}>
+        <Press radius="sm" padding={1} hoverBackground="surface-secondary">
+          <Row gap={1} align="center">
+            <Icon name={current ? "folder" : "folder-plus"} size={15} color="secondary" />
+            {current && <Text size="xs" color="secondary" maxLines={1} maxWidth={120}>{current}</Text>}
+          </Row>
+        </Press>
+      </Tooltip>
+    </PopoverTrigger>
+    <PopoverContent>
+      <Col gap={3} width={240}>
+        <Caption>{current ? "Move to project" : "Add to project"}</Caption>
+        {names.length > 0 && (
+          <Col gap={0}>
+            {names.map((n) => (
+              <Press key={n} onPress={() => put(n)} radius="md" padding={{ x: 2, y: 1 }} hoverBackground="surface-secondary">
+                <Row gap={2} align="center">
+                  <Box size={6} radius="full" background={hue(n) + "-solid"} />
+                  <Text size="sm" flex={1} minWidth={0} maxLines={1}>{n}</Text>
+                  {n === current && <Icon name="check" size={14} color="secondary" />}
+                </Row>
+              </Press>
+            ))}
+          </Col>
+        )}
+        <Row gap={2} align="center">
+          <Box flex={1} minWidth={0}><Input value={draft} onChange={setDraft} placeholder="New project" /></Box>
+          <Button variant="soft" disabled={!draft.trim()} onClick={() => { put(draft.trim()); setDraft(""); }}>Add</Button>
+        </Row>
+        {current && (
+          <Col gap={2}>
+            <Divider />
+            <Caption>Auto-file new chats whose title or folder has</Caption>
+            {myRules.map((r) => (
+              <Row key={r.id} gap={2} align="center">
+                <Icon name="wand-sparkles" size={12} color="tertiary" />
+                <Text size="sm" flex={1} minWidth={0} maxLines={1}>{r.match}</Text>
+                <Tooltip content="Remove this rule">
+                  <Press onPress={() => ui.write("project_rules", { match: "" }, r.id)} radius="sm" padding={1} hoverBackground="surface-secondary">
+                    <Icon name="x" size={12} color="tertiary" />
+                  </Press>
+                </Tooltip>
+              </Row>
+            ))}
+            <Row gap={2} align="center">
+              <Box flex={1} minWidth={0}><Input value={rule} onChange={setRule} placeholder="A word or folder" /></Box>
+              <Button variant="soft" disabled={!rule.trim()} onClick={addRule}>Add</Button>
+            </Row>
+            <Divider />
+            <Button variant="ghost" onClick={drop}>Remove from {current}</Button>
+          </Col>
+        )}
+      </Col>
+    </PopoverContent>
+  </Popover>
+)}
+

@@ -1,0 +1,5 @@
+{
+  "name": "projects",
+  "description": "Group Blob chats into project folders in the sidebar, with rules that auto-file new chats.",
+  "version": "0.1.0"
+}

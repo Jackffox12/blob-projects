@@ -1,0 +1,38 @@
+{@ const [rows] = state("links", []) }
+{@ const [shut, setShut] = state("shut", {}) }
+{@ const [allShut, setAllShut] = state("allShut", false) }
+{@ const seen = {} }
+{@ const live = rows.filter((r) => { if (!r.project || !r.session_id || seen[r.session_id]) return false; seen[r.session_id] = true; return true; }) }
+{@ const names = Array.from(new Set(live.map((r) => r.project))).sort((a, b) => a.localeCompare(b)) }
+{@ const hues = ["blue", "green", "amber", "purple", "pink", "red"] }
+{@ const hue = (n) => hues[Array.from(n).reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100003, 7) % hues.length] }
+{@ const here = slot.session && slot.session.sessionId ? slot.session.sessionId : "" }
+{@ const toggle = (n) => setShut((s) => ({ ...s, [n]: !s[n] })) }
+{names.length > 0 && (
+  <Col gap={0}>
+    <Press onPress={() => setAllShut(!allShut)} radius="md" padding={{ x: 2, y: 1 }} hoverBackground="surface-secondary">
+      <Row gap={2} align="center">
+        <Text size="xs" weight="medium" color="tertiary" flex={1} minWidth={0}>Projects</Text>
+        <Icon name={allShut ? "chevron-right" : "chevron-down"} size={12} color="tertiary" />
+      </Row>
+    </Press>
+    {!allShut && names.map((n) => (
+      <Col key={n} gap={0}>
+        <Press onPress={() => toggle(n)} radius="md" padding={{ x: 2, y: 1 }} hoverBackground="surface-secondary">
+          <Row gap={2} align="center">
+            <Icon name={shut[n] ? "folder" : "folder-open"} size={15} color="secondary" />
+            <Text size="sm" flex={1} minWidth={0} maxLines={1}>{n}</Text>
+            <Box size={6} radius="full" background={hue(n) + "-solid"} />
+            <Text size="xs" color="tertiary" tabularNums>{live.filter((r) => r.project === n).length}</Text>
+          </Row>
+        </Press>
+        {!shut[n] && live.filter((r) => r.project === n).map((r) => (
+          <Press key={r.session_id} onPress={() => ui.open("blob-cloud:session/" + r.computer_id + "/" + r.session_id)} radius="md" padding={{ left: 8, right: 2, y: 1 }} background={r.session_id === here ? "surface-secondary" : undefined} hoverBackground="surface-secondary">
+            <Text size="sm" color={r.session_id === here ? undefined : "secondary"} maxLines={1}>{r.title || "Untitled session"}</Text>
+          </Press>
+        ))}
+      </Col>
+    ))}
+  </Col>
+)}
+

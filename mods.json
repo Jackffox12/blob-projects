@@ -1,0 +1,52 @@
+{
+  "mods": [
+    {
+      "id": "projects-sidebar",
+      "name": "Projects",
+      "slot": "sidebar.top",
+      "program": "mods/projects-sidebar.ui",
+      "reads": {
+        "links": {
+          "table": "session_projects",
+          "sort": "-updated_at",
+          "limit": 500
+        }
+      }
+    },
+    {
+      "id": "projects-header",
+      "name": "Add to project",
+      "slot": "session.header.actions",
+      "program": "mods/projects-header.ui",
+      "reads": {
+        "links": {
+          "table": "session_projects",
+          "sort": "-updated_at",
+          "limit": 500
+        },
+        "rules": {
+          "table": "project_rules",
+          "sort": "created_at",
+          "limit": 500
+        }
+      },
+      "writes": [
+        "session_projects",
+        "project_rules"
+      ]
+    },
+    {
+      "id": "projects-row",
+      "name": "Project dot",
+      "slot": "session.row",
+      "program": "mods/projects-row.ui",
+      "reads": {
+        "links": {
+          "table": "session_projects",
+          "sort": "-updated_at",
+          "limit": 500
+        }
+      }
+    }
+  ]
+}
