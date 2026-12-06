@@ -6,7 +6,7 @@ folder contains `match` (any case). Chats already in session_projects are never
 re-filed (so removing one by hand sticks), but their saved titles are kept current.
 Prints one line saying what changed. Usage: autofile.py [--dry-run] [--all] [--skip SESSION_ID]
 """
-import json, subprocess, sys
+import json, re, subprocess, sys
 from datetime import datetime, timezone
 
 def op(name, payload):
@@ -19,7 +19,9 @@ def op(name, payload):
 def ts(v):
     if isinstance(v, (int, float)):
         return v / 1000
-    return datetime.fromisoformat(v.replace("Z", "+00:00")).timestamp()
+    # Python 3.9's fromisoformat reads only 3 or 6 fraction digits; pad or trim to 6.
+    v = re.sub(r"\.(\d+)", lambda m: "." + (m.group(1) + "000000")[:6], v.replace("Z", "+00:00"), count=1)
+    return datetime.fromisoformat(v).timestamp()
 
 def all_records(table):
     rows, offset = [], 0
